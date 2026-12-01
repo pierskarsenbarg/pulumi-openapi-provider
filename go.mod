@@ -4,7 +4,7 @@ go 1.26.6
 
 require (
 	github.com/blang/semver v3.5.1+incompatible
-	github.com/pb33f/go-yaml v0.1.1
+	github.com/pb33f/go-yaml v0.2.0
 	github.com/pb33f/libopenapi v0.41.8
 	github.com/pulumi/pulumi-go-provider v1.8.0
 	github.com/pulumi/pulumi/pkg/v3 v3.272.0
