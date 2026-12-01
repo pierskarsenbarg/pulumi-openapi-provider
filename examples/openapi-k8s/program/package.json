@@ -6,6 +6,6 @@
         "typescript": "^7.0.2"
     },
     "dependencies": {
-        "@pulumi/pulumi": "^3.276.0"
+        "@pulumi/pulumi": "^3.278.0"
     }
 }
