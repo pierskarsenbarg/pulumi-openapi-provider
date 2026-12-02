@@ -24,6 +24,6 @@
   "devDependencies": {
     "drizzle-kit": "^0.31.11",
     "oxfmt": "^0.80.0",
-    "oxlint": "^1.90.0"
+    "oxlint": "^1.95.0"
   }
 }
