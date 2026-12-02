@@ -351,7 +351,7 @@ func nestedGet(m map[string]any, path string) string {
 // Pulumi property keys back to their original API names using the aliases map.
 func propertyMapToAPIBody(m property.Map, aliases map[string]string) map[string]any {
 	result := map[string]any{}
-	m.All(func(key string, val property.Value) bool {
+	for key, val := range m.All() {
 		apiKey := key
 		if aliases != nil {
 			if orig, ok := aliases[key]; ok {
@@ -359,8 +359,7 @@ func propertyMapToAPIBody(m property.Map, aliases map[string]string) map[string]
 			}
 		}
 		result[apiKey] = propertyValueToGo(val)
-		return true
-	})
+	}
 	return result
 }
 
@@ -386,10 +385,9 @@ func apiBodyToPropertyMap(m map[string]any, aliases map[string]string) property.
 // propertyMapToGoMap converts a property.Map to a plain Go map for JSON marshaling.
 func propertyMapToGoMap(m property.Map) map[string]any {
 	result := map[string]any{}
-	m.All(func(key string, val property.Value) bool {
+	for key, val := range m.All() {
 		result[key] = propertyValueToGo(val)
-		return true
-	})
+	}
 	return result
 }
 
@@ -452,17 +450,12 @@ func goValueToProperty(v any) property.Value {
 
 // mergeInputsIntoOutputs adds any input values not already in outputs to the output map.
 func mergeInputsIntoOutputs(inputs, outputs property.Map) property.Map {
-	result := map[string]property.Value{}
-	outputs.All(func(k string, v property.Value) bool {
-		result[k] = v
-		return true
-	})
-	inputs.All(func(k string, v property.Value) bool {
+	result := maps.Collect(outputs.All())
+	for k, v := range inputs.All() {
 		if _, exists := result[k]; !exists {
 			result[k] = v
 		}
-		return true
-	})
+	}
 	return property.NewMap(result)
 }
 
