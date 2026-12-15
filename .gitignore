@@ -23,3 +23,7 @@ integration-tests/pulumi/Pulumi.test.yaml
 integration-tests/pulumi/package-lock.json
 integration-tests/code-provider/pulumi/Pulumi.test.yaml
 integration-tests/code-provider/pulumi/package-lock.json
+# Locally built provider binaries
+examples/petstore/petstore
+examples/openapi-k8s/openapi-l8s
+integration-tests/code-provider/provider/provider
