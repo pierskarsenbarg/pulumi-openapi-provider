@@ -183,3 +183,28 @@ func TestLoad_URL_NoUserAgentWhenEmpty(t *testing.T) {
 type roundTripFunc func(*http.Request) (*http.Response, error)
 
 func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+func TestLoad_URL_RejectsNonSuccessStatus(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Error(w, "<html>not found</html>", http.StatusNotFound)
+	}))
+	defer srv.Close()
+
+	_, err := spec.Load(srv.URL, "", nil, "")
+	if err == nil || !strings.Contains(err.Error(), "HTTP 404") || !strings.Contains(err.Error(), "not found") {
+		t.Fatalf("expected HTTP 404 error with body, got: %v", err)
+	}
+}
+
+func TestLoad_URL_RejectsOversizedSpec(t *testing.T) {
+	spec.SetMaxSpecBytes(t, 16)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write(simpleSwaggerSpec)
+	}))
+	defer srv.Close()
+
+	_, err := spec.Load(srv.URL, "", nil, "")
+	if err == nil || !strings.Contains(err.Error(), "exceeds 16 byte limit") {
+		t.Fatalf("expected size limit error, got: %v", err)
+	}
+}
