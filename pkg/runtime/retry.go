@@ -40,7 +40,7 @@ func (r retryConfig) delay(attempt int, h http.Header) time.Duration {
 	if d, ok := parseRetryAfter(h.Get("Retry-After"), time.Now()); ok {
 		return min(d, r.MaxRetryAfter)
 	}
-	d := r.InitialDelay << attempt
+	d := r.InitialDelay << attempt // doubles each retry: 1s, 2s, 4s
 	if d <= 0 || d > r.MaxDelay {
 		d = r.MaxDelay
 	}
@@ -77,7 +77,7 @@ func sleepCtx(ctx context.Context, d time.Duration) error {
 
 // drainAndClose lets the connection be reused before the next attempt.
 func drainAndClose(resp *http.Response) {
-	_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 64<<10))
+	_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 64<<10)) // 64 KiB
 	_ = resp.Body.Close()
 }
 
