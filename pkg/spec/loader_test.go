@@ -8,6 +8,7 @@ import (
 	"os"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/pierskarsenbarg/pulumi-openapi-provider/pkg/spec"
 )
@@ -80,6 +81,24 @@ func TestLoad_URL_UsesNilClientSuccessfully(t *testing.T) {
 	_, err := spec.Load(srv.URL, "", nil, "")
 	if err != nil {
 		t.Fatalf("expected no error with nil client, got: %v", err)
+	}
+}
+
+func TestLoad_URL_NilClientTimesOut(t *testing.T) {
+	release := make(chan struct{})
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		<-release
+	}))
+	defer srv.Close()
+	defer close(release)
+
+	orig := spec.DefaultHTTPClient.Timeout
+	spec.DefaultHTTPClient.Timeout = 50 * time.Millisecond
+	defer func() { spec.DefaultHTTPClient.Timeout = orig }()
+
+	_, err := spec.Load(srv.URL, "", nil, "")
+	if err == nil || !strings.Contains(err.Error(), "Client.Timeout") {
+		t.Fatalf("expected client timeout error, got: %v", err)
 	}
 }
 

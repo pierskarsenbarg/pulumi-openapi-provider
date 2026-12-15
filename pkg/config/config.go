@@ -8,6 +8,8 @@ import (
 	"sync"
 
 	p "github.com/pulumi/pulumi-go-provider"
+
+	"github.com/pierskarsenbarg/pulumi-openapi-provider/pkg/spec"
 )
 
 const (
@@ -180,5 +182,5 @@ func (c *ProviderConfig) Client() *http.Client {
 	if c.httpClient != nil {
 		return c.httpClient
 	}
-	return http.DefaultClient
+	return spec.DefaultHTTPClient
 }
