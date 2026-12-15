@@ -260,10 +260,27 @@ func isNotFound(err error) bool {
 }
 
 func (c *crudClient) do(req *http.Request) (map[string]any, error) {
-	resp, err := c.cfg.Client().Do(req)
-	if err != nil {
-		return nil, err
+	for attempt := 0; ; attempt++ {
+		resp, err := c.cfg.Client().Do(req)
+		if err != nil {
+			return nil, err
+		}
+		if attempt < retryPolicy.MaxRetries && shouldRetry(req.Method, resp.StatusCode) {
+			wait := retryPolicy.delay(attempt, resp.Header)
+			drainAndClose(resp)
+			if err := sleepCtx(req.Context(), wait); err != nil {
+				return nil, err
+			}
+			if req, err = rewind(req); err != nil {
+				return nil, err
+			}
+			continue
+		}
+		return handleResponse(resp, attempt+1)
 	}
+}
+
+func handleResponse(resp *http.Response, attempts int) (map[string]any, error) {
 	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode == 404 {
@@ -271,6 +288,9 @@ func (c *crudClient) do(req *http.Request) (map[string]any, error) {
 	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		body, _ := io.ReadAll(resp.Body)
+		if attempts > 1 {
+			return nil, fmt.Errorf("HTTP %d after %d attempts: %s", resp.StatusCode, attempts, string(body))
+		}
 		return nil, fmt.Errorf("HTTP %d: %s", resp.StatusCode, string(body))
 	}
 
