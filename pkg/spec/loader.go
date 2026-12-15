@@ -2,17 +2,20 @@ package spec
 
 import (
 	"fmt"
-	"io"
 	"net/http"
 	"os"
 	"strings"
 	"time"
 
 	"github.com/pb33f/libopenapi"
+
+	"github.com/pierskarsenbarg/pulumi-openapi-provider/pkg/internal/httpbody"
 )
 
 // DefaultHTTPClient is used for spec fetches and API calls when no client is supplied.
 var DefaultHTTPClient = &http.Client{Timeout: 60 * time.Second}
+
+var maxSpecBytes int64 = 64 << 20 // 64 MiB
 
 // Load parses an OpenAPI/Swagger spec from either a URL or local file path.
 // client is used for URL fetches; pass nil to use DefaultHTTPClient. userAgent,
@@ -59,7 +62,10 @@ func loadFromURL(url string, client *http.Client, userAgent string) (libopenapi.
 		return nil, fmt.Errorf("fetching spec from %s: %w", url, err)
 	}
 	defer func() { _ = resp.Body.Close() }()
-	data, err := io.ReadAll(resp.Body)
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return nil, fmt.Errorf("fetching spec from %s: HTTP %d: %s", url, resp.StatusCode, httpbody.Snippet(resp.Body))
+	}
+	data, err := httpbody.ReadLimited(resp.Body, maxSpecBytes)
 	if err != nil {
 		return nil, fmt.Errorf("reading spec response body: %w", err)
 	}

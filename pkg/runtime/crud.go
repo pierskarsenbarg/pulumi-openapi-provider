@@ -5,7 +5,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"maps"
 	"net/http"
 	"strings"
@@ -15,6 +14,7 @@ import (
 	"github.com/pulumi/pulumi/sdk/v3/go/property"
 
 	"github.com/pierskarsenbarg/pulumi-openapi-provider/pkg/config"
+	"github.com/pierskarsenbarg/pulumi-openapi-provider/pkg/internal/httpbody"
 	"github.com/pierskarsenbarg/pulumi-openapi-provider/pkg/spec"
 )
 
@@ -259,6 +259,8 @@ func isNotFound(err error) bool {
 	return false
 }
 
+var maxResponseBytes int64 = 32 << 20 // 32 MiB
+
 func (c *crudClient) do(req *http.Request) (map[string]any, error) {
 	for attempt := 0; ; attempt++ {
 		resp, err := c.cfg.Client().Do(req)
@@ -287,14 +289,14 @@ func handleResponse(resp *http.Response, attempts int) (map[string]any, error) {
 		return nil, &notFoundError{status: 404}
 	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		body, _ := io.ReadAll(resp.Body)
+		body := httpbody.Snippet(resp.Body)
 		if attempts > 1 {
-			return nil, fmt.Errorf("HTTP %d after %d attempts: %s", resp.StatusCode, attempts, string(body))
+			return nil, fmt.Errorf("HTTP %d after %d attempts: %s", resp.StatusCode, attempts, body)
 		}
-		return nil, fmt.Errorf("HTTP %d: %s", resp.StatusCode, string(body))
+		return nil, fmt.Errorf("HTTP %d: %s", resp.StatusCode, body)
 	}
 
-	data, err := io.ReadAll(resp.Body)
+	data, err := httpbody.ReadLimited(resp.Body, maxResponseBytes)
 	if err != nil {
 		return nil, fmt.Errorf("reading response: %w", err)
 	}

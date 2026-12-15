@@ -3,6 +3,7 @@ package runtime
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -541,6 +542,34 @@ func TestDo_NonSuccessStatus(t *testing.T) {
 	_, err := client.read(t.Context(), testResource(), "1", nil)
 	if err == nil {
 		t.Fatal("expected error for 500 response")
+	}
+}
+
+func TestDo_ErrorBodyTruncated(t *testing.T) {
+	_, cfg := testServer(t, func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusBadRequest)
+		_, _ = w.Write([]byte(strings.Repeat("e", 10<<10))) // 10 KiB
+	})
+
+	client := &crudClient{cfg: cfg}
+	_, err := client.read(t.Context(), testResource(), "1", nil)
+	if err == nil || !strings.HasSuffix(err.Error(), "…(truncated)") || len(err.Error()) > 5<<10 { // 5 KiB
+		t.Fatalf("expected truncated error body, got len %d", len(fmt.Sprint(err)))
+	}
+}
+
+func TestDo_ResponseTooLarge(t *testing.T) {
+	orig := maxResponseBytes
+	maxResponseBytes = 8
+	t.Cleanup(func() { maxResponseBytes = orig })
+	_, cfg := testServer(t, func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`{"name":"a long widget name"}`))
+	})
+
+	client := &crudClient{cfg: cfg}
+	_, err := client.read(t.Context(), testResource(), "1", nil)
+	if err == nil || !strings.Contains(err.Error(), "exceeds 8 byte limit") {
+		t.Fatalf("expected size limit error, got: %v", err)
 	}
 }
 
