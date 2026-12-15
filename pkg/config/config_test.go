@@ -9,6 +9,7 @@ import (
 	"github.com/pulumi/pulumi/sdk/v3/go/property"
 
 	"github.com/pierskarsenbarg/pulumi-openapi-provider/pkg/config"
+	"github.com/pierskarsenbarg/pulumi-openapi-provider/pkg/spec"
 )
 
 func req(args map[string]string) p.ConfigureRequest {
@@ -36,8 +37,11 @@ func TestNew_CustomHTTPClient(t *testing.T) {
 
 func TestNew_DefaultHTTPClient(t *testing.T) {
 	cfg := config.New(nil, "", nil, "", nil, "")
-	if cfg.Client() != http.DefaultClient {
-		t.Error("Client() should return http.DefaultClient when none supplied")
+	if cfg.Client() != spec.DefaultHTTPClient {
+		t.Error("Client() should return spec.DefaultHTTPClient when none supplied")
+	}
+	if cfg.Client().Timeout <= 0 {
+		t.Error("default client should have a timeout")
 	}
 }
 

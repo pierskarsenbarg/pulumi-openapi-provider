@@ -6,12 +6,16 @@ import (
 	"net/http"
 	"os"
 	"strings"
+	"time"
 
 	"github.com/pb33f/libopenapi"
 )
 
+// DefaultHTTPClient is used for spec fetches and API calls when no client is supplied.
+var DefaultHTTPClient = &http.Client{Timeout: 60 * time.Second}
+
 // Load parses an OpenAPI/Swagger spec from either a URL or local file path.
-// client is used for URL fetches; pass nil to use http.DefaultClient. userAgent,
+// client is used for URL fetches; pass nil to use DefaultHTTPClient. userAgent,
 // if non-empty, is sent as the "User-Agent" header on URL fetches.
 func Load(specURL, specPath string, client *http.Client, userAgent string) (libopenapi.Document, error) {
 	if specURL != "" {
@@ -41,7 +45,7 @@ func LoadSpec(src string, userAgent string) (libopenapi.Document, error) {
 
 func loadFromURL(url string, client *http.Client, userAgent string) (libopenapi.Document, error) {
 	if client == nil {
-		client = http.DefaultClient
+		client = DefaultHTTPClient
 	}
 	req, err := http.NewRequest(http.MethodGet, url, nil) //nolint:gosec,noctx
 	if err != nil {

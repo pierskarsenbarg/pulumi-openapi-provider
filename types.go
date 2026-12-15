@@ -16,7 +16,8 @@ type Options struct {
 	SpecPath string
 	// BaseURL overrides the server URL extracted from the spec.
 	BaseURL string
-	// HTTPClient is an optional custom HTTP client for API calls.
+	// HTTPClient is an optional custom HTTP client for the spec fetch and API calls.
+	// If nil, a client with a 60s timeout is used; a supplied client keeps its own timeout.
 	HTTPClient *http.Client
 	// UserAgent overrides the default "User-Agent" header sent with every HTTP
 	// request (both the spec fetch and API calls). If empty, defaults to
