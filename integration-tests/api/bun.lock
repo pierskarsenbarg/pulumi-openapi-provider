@@ -6,7 +6,7 @@
       "name": "integration-tests-api",
       "dependencies": {
         "@hono/standard-validator": "^0.4.1",
-        "@hono/swagger-ui": "^0.6.2",
+        "@hono/swagger-ui": "^0.6.6",
         "@hono/valibot-validator": "^0.6.2",
         "@valibot/to-json-schema": "^1.8.0",
         "drizzle-orm": "^0.45.4",
@@ -82,7 +82,7 @@
 
     "@hono/standard-validator": ["@hono/standard-validator@0.4.1", "", { "peerDependencies": { "@standard-schema/spec": "^1.0.0", "hono": ">=4.11.2" } }, "sha512-Q0+1dgMKAXEvsmJ5FNoamwnfrf/I5JNnKn7WzfynH8nJlNe1lNOW1+vlKpEQZbrBLEgmxIeys6HjRotDvZzq+A=="],
 
-    "@hono/swagger-ui": ["@hono/swagger-ui@0.6.2", "", { "peerDependencies": { "hono": ">=4.0.0" } }, "sha512-EDLlBS+LwpAhhh5K45YH85Yyk9GJuD2E7rKdjTZsBObksXaBz+8jPsen5XZqOS9unw6H1CDq0LKzp0c51K6lsA=="],
+    "@hono/swagger-ui": ["@hono/swagger-ui@0.6.6", "", { "peerDependencies": { "hono": ">=4.0.0" } }, "sha512-h3xL1TX89GbU0Vd2BxYR3v83vIpEjt5i6xERf1+fx0vuCPCl2PxLPHN48Y+bTY9m2Dy3xdgbID4ydQbnjUEzdw=="],
 
     "@hono/valibot-validator": ["@hono/valibot-validator@0.6.2", "", { "peerDependencies": { "hono": ">=3.9.0", "valibot": "^1.0.0 || ^1.0.0-beta.4 || ^1.0.0-rc" } }, "sha512-glBQW4okjgX4iabeaQXqwa79aGuZovxHMZTuWyCnoWyWH6v0z06OKnwvnHygZaIEeOgtXB29aCzIqQTUhU5yvg=="],
 
